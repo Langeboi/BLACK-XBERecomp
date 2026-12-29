@@ -142,7 +142,7 @@ enum RowId { kDisplayMode, kResolution, kRenderResolution, kMaxFps, kVsync, kFps
              kGyroCalibrate, kColourBlind, kSensitivityVertical, kAimHorizontal, kAimVertical, kInvertMouseX,
              kControllerVertical, kPadAimHorizontal, kPadAimVertical, kInvertPadX, kTextureReplacement,
              kTextureDumping, kDumpFormat, kDeadZone, kRenderer, kSprint, kAimDownSights, kLean,
-             kVoiceVolume, kSilverWeapons };
+             kVoiceVolume, kSilverWeapons, kModernAiming };
 
 using rows::Kind;
 using rows::Row;
@@ -208,6 +208,7 @@ const std::vector<Row>& InputRows() {
 
 constexpr Row kControllerRows[] = {
     {Kind::Heading, -1, "GENERAL"},
+    {Kind::Value, kModernAiming, "MODERN AIMING"},
     {Kind::Value, kControllerSensitivity, "HORIZONTAL SENSITIVITY"},
     {Kind::Value, kControllerVertical, "VERTICAL SENSITIVITY"},
     {Kind::Value, kPadAimHorizontal, "AIM HORIZONTAL SENSITIVITY"},
@@ -252,6 +253,7 @@ bool* ToggleFlag(Settings& s, int id) {
         case kControllerHoldAim: return &o.controller_hold_aim;
         case kGyroAiming: return &o.gyro.enabled;
         case kAimAssist: return &o.aim_assist;
+        case kModernAiming: return &o.modern_aiming;
         default: return nullptr;
     }
 }
@@ -619,6 +621,7 @@ void CopyKeyboardValues(game::Options& to, const game::Options& from) {
 
 void CopyControllerValues(game::Options& to, const game::Options& from) {
     to.controller_hold_aim = from.controller_hold_aim;
+    to.modern_aiming = from.modern_aiming;
     to.aim_assist = from.aim_assist;
     to.controller_sensitivity = from.controller_sensitivity;
     to.controller_vertical_sensitivity = from.controller_vertical_sensitivity;

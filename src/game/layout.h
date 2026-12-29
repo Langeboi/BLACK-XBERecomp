@@ -19,6 +19,8 @@ constexpr uint32_t kFilmPlayer = 0x4C;      // in the front end
 constexpr uint32_t kCurrentFilm = 0x2042C;  // the front end's +0x20C
 
 constexpr uint32_t kActionMap = 0x2F3BD4;  // the pad input each action is on
+constexpr uint32_t kLayoutChosen = 0x2F4154;
+constexpr uint32_t kCustomLayout = 4;  // the controller's CUSTOM SETUP page
 
 // the mission's last checkpoint
 constexpr uint32_t kHasCheckpoint = 0x2F3BF8;   // byte

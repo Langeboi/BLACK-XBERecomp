@@ -21,6 +21,7 @@
 #include "common/monitor.h"
 #include "common/mouse_keyboard.h"
 #include "common/options.h"
+#include "common/pad_aim.h"
 
 namespace game {
 
@@ -137,6 +138,7 @@ void Pad(int port, input::Pad& pad) {
     input::SeenPad(pad);
     if (port == 0) pad.connected = true;
     if (Opt().invert_controller_x) pad.rx = int16_t(-1 - pad.rx);  // not plain negation: -32768 has no positive
+    if (port == 0) pad_aim::Poll(pad, Opt().modern_aiming, pad_aim::NowMs());
     ApplyDeadZone(pad, Opt().controller_dead_zone);
     if (port == 0) input::Keyboard(pad);
     app::panel::Pad(port, pad);
@@ -275,6 +277,7 @@ const app::GameInfo app::kGame = {
                 {"audio_output", nullptr, &game::Opt().audio_output},
                 {"voice_volume", nullptr, &game::Opt().voice_volume},
                 {"controller_hold_aim", &game::Opt().controller_hold_aim, nullptr},
+                {"modern_aiming", &game::Opt().modern_aiming, nullptr},
                 {"aim_assist", &game::Opt().aim_assist, nullptr},
                 {"rumble_intensity", nullptr, &game::Opt().rumble_intensity},
                 {"gyro_aiming", &game::Opt().gyro.enabled, nullptr},

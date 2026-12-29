@@ -10,6 +10,8 @@
 #include <unordered_map>
 
 #include "common/mouse_keyboard.h"
+#include "common/options.h"
+#include "common/pad_aim.h"
 #include "common/translations.h"
 #include "game/flash.h"
 #include "xdk/hle.h"
@@ -131,6 +133,12 @@ void Prompts(uint32_t clip, bool keyboard, int depth) {
 X86_EXTERN_FUNC(__imp__sub_001F3A80);
 X86_FUNC(sub_001F3A80) {
     uint32_t id = R32(ctx.esp + 4);
+    // with modern aiming a hint shows the button that does it now
+    const uint32_t* hint = std::find(std::begin(kButtons), std::end(kButtons), id);
+    if (hint != std::end(kButtons) && !input::KeyboardActive() && game::SwapsButtons()) {
+        id = kButtons[pad_aim::Physical(int(hint - kButtons))];
+        W32(ctx.esp + 4, id);
+    }
     __imp__sub_001F3A80(ctx, base);
     if (uint32_t text = game::OptionsText(id)) {
         ctx.eax = text;

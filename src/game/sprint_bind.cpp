@@ -21,9 +21,6 @@ constexpr uint32_t kNoButton = 28;  // one past the pad's inputs
 constexpr uint32_t kBlackButton = 20;
 constexpr uint32_t kInputValues = 0x44;  // floats, in the pad's inputs
 
-constexpr uint32_t kLayoutChosen = 0x2F4154;
-constexpr uint32_t kCustomLayout = 4;
-
 // what the page offers a button, 12 bytes each: an action, a second one or -1, the name of its text
 constexpr uint32_t kChoiceSize = 12;
 constexpr uint32_t kFaceChoices = 0x5629D8;  // the face buttons', with every action
