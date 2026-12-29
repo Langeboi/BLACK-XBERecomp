@@ -6,14 +6,15 @@ project(black LANGUAGES C CXX RC)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# the SDK: sdk/ here, a checkout beside this repository, else downloaded
+# the SDK: sdk/ here, a checkout beside this repository, else downloaded, at the commit this
+# version was made with
 if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/sdk/cmake/XbeRecomp.cmake)
     set(SDK ${CMAKE_CURRENT_SOURCE_DIR}/sdk)
 elseif(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/../XboxXBE-Recomp/cmake/XbeRecomp.cmake)
     set(SDK ${CMAKE_CURRENT_SOURCE_DIR}/../XboxXBE-Recomp)
 else()
     include(FetchContent)
-    FetchContent_Declare(xbe_sdk GIT_REPOSITORY https://github.com/TGP482/XboxXBE-Recomp.git GIT_TAG main)
+    FetchContent_Declare(xbe_sdk GIT_REPOSITORY https://github.com/TGP482/XboxXBE-Recomp.git GIT_TAG 204eb0e02e99018d4a39db755a5727871dfe2280)
     FetchContent_MakeAvailable(xbe_sdk)
     set(SDK ${xbe_sdk_SOURCE_DIR})
 endif()
@@ -99,3 +100,8 @@ target_sources(Black PRIVATE src/common/version.rc)
 add_dependencies(Black build_info)
 target_link_libraries(Black PRIVATE fidelityfx)
 set_target_properties(Black PROPERTIES OUTPUT_NAME BLACK)
+
+# Couchbox (github.com/Langeboi/couchbox) lists the game by this manifest beside BLACK.exe: its save folders and pictures
+foreach(file couchbox.json couchbox-cover.jpg couchbox-hero.jpg)
+    configure_file(couchbox/${file} ${CMAKE_BINARY_DIR}/${file} COPYONLY)
+endforeach()

@@ -1,7 +1,9 @@
 # Black - XBE Recomp
 An unofficial native PC port of the original Xbox version of Black, with extended graphics options, keyboard and mouse support, and other enhancements.
 
-This port was created using the [Xbox XBE Recomp](https://github.com/TGP482/XboxXBE-Recomp) tool.
+This is [Langeboi](https://github.com/Langeboi)'s version of [TGP482/BLACK-XBERecomp](https://github.com/TGP482/BLACK-XBERecomp). It adds modern aiming on a controller, builds from the Europe release and from a disc image, and [Couchbox](https://github.com/Langeboi/couchbox) support.
+
+The port was created using the [Xbox XBE Recomp](https://github.com/TGP482/XboxXBE-Recomp) tool.
 
 > [!NOTE]
 > This project does not include any game assets. You must provide the files from your own legally acquired copy of the game to install or build.
@@ -45,6 +47,7 @@ This port was created using the [Xbox XBE Recomp](https://github.com/TGP482/Xbox
 ### Input
 - **Mouse and Keyboard** - Full keyboard and mouse support with raw input, adjustable horizontal and vertical sensitivity, inverted look and rebindable controls.
 - **Controller** - Controller with SDL3 support and additional features.
+- **Modern Aiming** - Plays like a current shooter on a controller, on by default: hold LT to aim, LB throws a grenade, and the right stick turns the view directly, with a round deadzone and an even curve. Clicking the right stick skips to the next music track, as LB did. Turn it off on the Controller page for the console's controls. The menus are not changed, and neither is a custom layout made in the game's own controller setup.
 - **Gyro Aiming** - Adds gyro aiming for controllers with motion sensors, such as the DualSense, DualShock 4 and Switch Pro Controller, with adjustable sensitivity. Works together with the right stick.
 
 ### Gameplay
@@ -82,11 +85,13 @@ This port was created using the [Xbox XBE Recomp](https://github.com/TGP482/Xbox
 ### 1. Clone the Repository
 Clone this repository using [Git](https://git-scm.com/).
 ```
-git clone https://github.com/TGP482/BLACK-XBERecomp.git
+git clone https://github.com/Langeboi/BLACK-XBERecomp.git
 ```
 
 ### 2. Add the Required Game Files
-Place your extracted game data files in the `assets` folder. `default.xbe` from the USA release must be there, with the rest of the game's files beside it.
+Put the disc image (`.iso`) of your own original Xbox copy in the `assets` folder, or its extracted files: `default.xbe` with the rest beside it. Both the USA and the Europe release work.
+
+`build.bat` extracts an image into `assets` (about as much space again) and turns the Europe `default.xbe` into the USA one the build is made from, keeping the original as `default.europe.xbe`. Git ignores `assets` and every file built from it: never commit or share them.
 
 
 ### 3. Install Dependencies
@@ -101,6 +106,11 @@ Install [Visual Studio 2022](https://visualstudio.microsoft.com/downloads/) and 
 ### 4. Build the Project
 - Run `build.bat`. The first build recompiles the entire game and can take 30 to 90 minutes on weaker systems.
 - When it finishes, run `out\build\release\BLACK.exe`.
+
+On a Ryzen 3000 or newer, `build-ryzen.bat` does the same with code tuned for it, and starts with 4K settings meant for an RTX 3080 (`profiles\rtx3080-4k.toml`) when there is no `black.toml` yet.
+
+### Couchbox
+The build puts `couchbox.json` and two pictures beside `BLACK.exe`, so Couchbox can list the game and keep its saves for each profile. Put the project folder in Couchbox's **PC ports folder**.
 
 ## Credits
 

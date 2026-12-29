@@ -1,0 +1,9 @@
+{
+  "id": "black",
+  "name": "Black",
+  "exe": "BLACK.exe",
+  "saves": ["hdd/E/UDATA", "hdd/E/TDATA"],
+  "cover": "couchbox-cover.jpg",
+  "hero": "couchbox-hero.jpg",
+  "igdbPlatform": 11
+}
