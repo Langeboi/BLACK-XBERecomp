@@ -11,6 +11,7 @@
 #include "common/menu.h"
 #include "common/mouse_keyboard.h"
 #include "common/options.h"
+#include "common/pad_aim.h"
 #include "game/flash.h"
 #include "game/layout.h"
 #include "xdk/hle.h"
@@ -52,6 +53,13 @@ float Deflection(float degrees, float full, float curve) {
 // the aim is let go, so the aim wanted decides when the aim sensitivities stop
 bool Zoomed(const X86Context& ctx) { return G<uint8_t>(ctx.esi + kControllerAimWanted) && ctx.xmm[2].f[0] < 1.0f; }
 
+pad_aim::Options StickOptions(bool zoomed) {
+    const game::Options& o = game::Opt();
+    float horizontal = zoomed ? o.controller_aim_horizontal_sensitivity : o.controller_sensitivity;
+    float vertical = zoomed ? o.controller_aim_vertical_sensitivity : o.controller_vertical_sensitivity;
+    return {horizontal, vertical, o.controller_dead_zone};
+}
+
 // The gun sways with the right stick: while it rests, the stick that turns the view as fast as the mouse did
 void UpdateSway(X86Context& ctx, float yaw, float pitch) {
     uint32_t c = ctx.esi;
@@ -74,6 +82,13 @@ void MouseLook(X86Context& ctx, uint8_t*) {
     }
     gyro::Turn turn = gyro::Take(game::Opt().gyro);
     if (!app::MenuOpen()) {
+        if (game::SwapsButtons()) {
+            bool zoomed = Zoomed(ctx);
+            float dt = G<float>(ctx.edi + kTimerDt);  // edi the world, xmm2 the stick's zoom scale
+            pad_aim::Turn stick = pad_aim::Look(StickOptions(zoomed), dt, ctx.xmm[2].f[0], zoomed);
+            turn.yaw += stick.left;
+            turn.pitch += stick.down;
+        }
         bool invert = G<uint8_t>(ctx.esi + kControllerInvertY);
         yaw += turn.yaw;
         pitch += invert ? -turn.pitch : turn.pitch;
@@ -91,13 +106,18 @@ bool AimAssist(X86Context&, uint8_t*) { return game::Opt().aim_assist && !input:
 
 // the look update: xmm3 the stick's yaw speed, xmm0 its pitch speed, before the zoom scale and frame time
 void StickLook(X86Context& ctx, uint8_t*) {
+    pad_aim::Playing(R32(kLayoutChosen) != kCustomLayout, pad_aim::NowMs());
     if (input::KeyboardActive()) return;
-    const game::Options& o = game::Opt();
-    bool zoomed = Zoomed(ctx);
-    ctx.xmm[3].f[0] *= zoomed ? o.controller_aim_horizontal_sensitivity : o.controller_sensitivity;
-    float vertical = zoomed ? o.controller_aim_vertical_sensitivity : o.controller_vertical_sensitivity;
+    pad_aim::Options stick = StickOptions(Zoomed(ctx));
+    // MouseLook turns the view by the stick instead; the game still reads it for the gun's sway and the aim assist
+    if (game::SwapsButtons() && pad_aim::Pushed(stick)) {
+        ctx.xmm[3].f[0] = 0.0f;
+        ctx.xmm[0].f[0] = 0.0f;
+        return;
+    }
+    ctx.xmm[3].f[0] *= stick.horizontal;
     // the game turns the view 25 degrees a second up and down and 80 across: both at the faster one
-    ctx.xmm[0].f[0] *= vertical * G<float>(ctx.esi + kControllerYawSpeed) / G<float>(ctx.esi + kControllerPitchSpeed);
+    ctx.xmm[0].f[0] *= stick.vertical * G<float>(ctx.esi + kControllerYawSpeed) / G<float>(ctx.esi + kControllerPitchSpeed);
 }
 
 // the game drops the aim of a weapon whose zoom is 1 each frame (0x1BB143)
@@ -111,13 +131,18 @@ constexpr uint32_t kHoldAimWeapon = 0x18;  // esp offset of the weapon at the ho
 // ebx the player's controller past the game's toggle aim, scopes and all.
 // A toggle on a weapon that cannot aim would stay on and aim the next weapon.
 void HoldAim(X86Context& ctx, uint8_t*) {
-    bool hold = input::KeyboardActive() ? game::Opt().hold_aim : game::Opt().controller_hold_aim;
+    bool hold = game::Opt().hold_aim;
+    if (!input::KeyboardActive()) hold = game::Opt().controller_hold_aim || game::SwapsButtons();
     if (!hold && CanAim(R32(ctx.esp + kHoldAimWeapon))) return;
     G<uint8_t>(ctx.ebx + kControllerAimWanted) = G<uint8_t>(ctx.ebx + kControllerAimHeld);
 }
 
 namespace game {
 bool OptionsCapturing();  // options_menu.cpp
+
+bool SwapsButtons() {
+    return Opt().modern_aiming && !input::KeyboardActive() && R32(kLayoutChosen) != kCustomLayout;
+}
 }
 
 namespace {

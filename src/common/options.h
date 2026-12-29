@@ -44,6 +44,7 @@ struct Options {
     bool pause_on_focus_loss = true;  // the game and its sound stop while the window is in the background
     bool aim_assist = true;  // the game's pull to targets on a controller, never on the keyboard and mouse
     bool controller_hold_aim = false;  // scopes too; off is the game's own, held to aim and scopes toggled
+    bool modern_aiming = true;  // pad_aim.cpp
     float controller_sensitivity = 1.0f;  // horizontal, times the game's right stick look speed across
     float controller_vertical_sensitivity = 1.0f;  // times the same speed
     float controller_aim_horizontal_sensitivity = 1.0f;  // while the view is zoomed in, in place of the stick's
@@ -67,6 +68,7 @@ std::string ResolveLanguage(const std::string& setting);
 // the language setting as this run started, resolved: the language the game boots in
 const std::string& BootLanguage();
 bool HasLanguages();  // language.cpp
+bool SwapsButtons();  // mouse.cpp, game thread: the controller has modern aiming's buttons now
 inline std::atomic<float> g_fps{0};  // from the host, for the game's own counter
 inline std::atomic<bool> g_hdr_display{false};  // the window's display has Windows HDR on, from the renderer
 inline std::atomic<bool> g_hide_hud{false};  // the toggle HUD key: the gameplay HUD is not drawn
