@@ -13,12 +13,13 @@ echo.
 set "PF86=%ProgramFiles(x86)%"
 set "VSINST=%PF86%\Microsoft Visual Studio\Installer"
 set "VSWHERE=%VSINST%\vswhere.exe"
+rem BLACK_CMAKE_ARGS: more arguments for CMake, as build-ryzen.bat sets
 rem Use "build.bat debug" for the release build plus full logs
 set "PRESET=release"
 if /i "%~1"=="debug" set "PRESET=debug"
 set "OUT=%CD%\out\build\%PRESET%"
 
-if not exist assets\%GAME_XBE% goto :nogame
+if not exist assets\%GAME_XBE% if not exist assets\*.iso if not exist assets\*.xiso goto :nogame
 
 rem ---------------------------------------------------------------- toolchain
 echo [1/3] Toolchain
@@ -44,9 +45,15 @@ if not defined TOOLS_OK (
 )
 for /f "tokens=*" %%v in ('clang++ --version ^| findstr /i version') do echo       %%v
 
+rem ---------------------------------------------------------------- game files
+echo       Game files
+if not exist out mkdir out
+clang++ -std=c++20 -O2 -w tools\prepare_assets.cpp -o out\prepare_assets.exe || goto :fail
+out\prepare_assets.exe assets src\common\europe.patch || goto :fail
+
 rem ---------------------------------------------------------------- symbols
 echo [2/3] XDK symbols
-cmake --preset %PRESET% >nul || goto :fail
+cmake --preset %PRESET% %BLACK_CMAKE_ARGS% >nul || goto :fail
 findstr /b /l /c:"[symbols]" config\game.toml >nul 2>nul && echo       config\game.toml already written && goto :game
 cmake --build "%OUT%" --target xbe_symbols >nul || goto :fail
 if not exist "%OUT%\sdk_dir.txt" echo       out\build\%PRESET%\sdk_dir.txt was not written, update the SDK. && goto :fail
@@ -101,7 +108,7 @@ goto :fail
 :nogame
 echo   Put the full game files in the assets folder first:
 echo     %CD%\assets
-echo   It needs %GAME_XBE% with GlobData.bin and the chars, data, export, language, levels, sound and videos folders beside it.
+echo   Either the disc image (.iso) of the USA or Europe release, or %GAME_XBE% with GlobData.bin and the chars, data, export, language, levels, sound and videos folders beside it.
 goto :fail
 
 :fail
