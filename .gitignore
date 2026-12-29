@@ -7,6 +7,17 @@
 *.obj
 *.o
 
+# game files and anything built from them: never in this public repository
+*.dll
+*.iso
+*.xiso
+*.xbe
+*.xbe.tmp
+*.xmv
+/textures/
+shadercache.bin
+pipelinecache.bin
+
 # recompiled code, derived from the game
 /generated/
 
